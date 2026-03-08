@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>网购测试-注册</title>
+    <script src="https://unpkg.com/axios@1.1.3/dist/axios.min.js"></script>
+    <script>
+        function agreements() {
+            window.location.href = "agreements.html"
+        }
+        function getOtp() {
+            if (document.getElementById("checkbox").checked) {
+                document.getElementById("checkbox-status").style.display = "none"
+            } else {
+                document.getElementById("checkbox-status").style.display = "block"
+                return
+            }
+
+            const formData = new FormData();
+            formData.append('email', document.getElementById("username").value)
+            axios.request({
+                method: 'POST',
+                url: 'http://localhost:8081/register/otp',
+                headers: {
+                    'Content-Type': 'text/plain',
+                    'Access-Control-Allow-Origin': 'http://localhost:8081/register/otp'
+                },
+                data: formData
+            }, {
+                withCredentials: true,
+            }).then(response => {
+                console.log(response.data.status)
+                if (response.data.status === "success") {
+                    document.getElementById("passkey-status").style.display = "block"
+                    document.getElementById("passkey-warning").style.display = "none"
+                } else {
+                    document.getElementById("passkey-status").style.display = "none"
+                    document.getElementById("passkey-warning").style.display = "block"
+                }
+
+                console.log(response.data);
+            }).catch(error => {
+                console.error(error);
+            });
+        }
+    </script>
+    <style>
+        #submit-button {
+            background-color: orange;
+            border-radius: 15px;
+        }
+        #submit-button:hover {
+            background-color: darkorange;
+        }
+        #get-passkey {
+            border-width: 2px;
+            border-style: solid;
+            border-color: lightgray;
+        }
+        #get-passkey:hover {
+            border-width: 2px;
+            border-style: solid;
+            border-color: orange;
+        }
+        #username {
+            background-color: #e3e3e3;
+            border: none;
+        }
+        #username:focus {
+            background-color: lightgray;
+            outline: none;
+            border: none;
+        }
+        #password {
+            background-color: #e3e3e3;
+            border: none;
+        }
+        #password:focus {
+            background-color: lightgray;
+            outline: none;
+            border: none;
+        }
+    </style>
+</head>
+<body style="position: relative; font-size: 22px">
+<div>
+    <span style="margin: 30px; color: #bf6306"><b>购物网站demo</b></span>
+    <span style="margin: 30px; color: #292929; font-size: 30px">用户注册</span>
+</div>
+<div style="text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, 50%); border: 1px solid gray; border-radius: 10px;">
+    <form id="form">
+<!--    <form action="http://localhost:8081/register/user" method="post">-->
+        <div style="margin: 20px 20px 20px 20px">
+            <label>
+                <input id="username" type="text" name="email" placeholder="请输入你的邮箱" spellcheck="false" style="width: 300px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+            </label>
+        </div>
+        <div style="margin: 20px 20px 20px 20px">
+            <label>
+                <input id="password" type="password" name="password" placeholder="请输入校验码" style="width: 195px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+            </label>
+            <button type="button" onclick="getOtp()" id="get-passkey" style="line-height: 25px; font-size: 16px; padding: 8px; border-radius: 8px; background-color: lightgray">获取验证码</button>
+        </div>
+        <div id="passkey-status" style="display: none; font-size: 14px">验证码已发送</div>
+        <div id="passkey-warning" style="display: none; font-size: 14px; color: red">邮箱已被注册</div>
+        <div id="checkbox-status" style="display: none; font-size: 14px; color: red">请先勾选同意服务协议</div>
+        <div style="margin: 20px 20px 20px 20px">
+            <button type="submit" id="submit-button" style="line-height: 25px; color: white; border: none; width: 320px; font-size: 16px; padding: 8px">注册</button>
+        </div>
+        <div style="margin: 20px 20px 20px 20px; font-size: 14px">
+            <label>
+                <input type="checkbox" name="checkbox" id="checkbox">
+                已阅读并同意以下协议：
+            </label>
+            <a href="javascript:void(0);" onclick="agreements()" style="color: orange; text-decoration-line: none">网购平台服务协议、隐私权政策、法律声明、客户端服务协议</a>
+        </div>
+    </form>
+</div>
+<script>
+    const form = document.getElementById("form");
+    async function sendData() {
+        const formData = new FormData(form);
+        try {
+            const response = await fetch("http://localhost:8081/register/user", {
+                method: "POST",
+                body: formData,
+                credentials: 'include'
+            });
+            const data = await response.json();
+            window.location.href = "index.html?username=" + data.username;
+        } catch (e) {
+            console.error(e);
+        } finally {
+            document.getElementById("passkey-status").style.display = "none"
+            document.getElementById("passkey-warning").style.display = "none"
+        }
+    }
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendData();
+    })
+</script>
+</body>
+</html>

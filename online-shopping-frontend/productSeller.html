@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>商品</title>
+</head>
+<body>
+<h1>商品信息</h1>
+<div>
+    <h3>基本信息</h3>
+    <button onclick="saveBasicInfo()">保存</button>
+</div>
+
+<div>商品编号：<span id="id"></span></div>
+<div>商品名称（不超过25个字）：
+    <span id="name"></span>
+    <button id="changeName" onclick="changeName()">修改</button>
+    <label>
+        <input id="newName" name="newName" hidden>
+    </label>
+</div>
+<div>商品显示名称（显示给顾客的名称，不超过100个字）：
+    <span id="display-name"></span>
+    <button id="changeDisplayName" onclick="changeDisplayName()">修改</button>
+    <label>
+        <input id="newDisplayName" name="newDisplayName" hidden>
+    </label>
+</div>
+<div>状态：
+    <span id="is-on-sale"></span>
+    <button id="changeIsOnSale" onclick="changeIsOnSale()">修改</button>
+    <label id="newIsOnSaleTrue" hidden>
+        <input name="newIsOnSale" type="radio" value="该商品销售中">该商品销售中
+    </label>
+    <label id="newIsOnSaleFalse" hidden>
+        <input name="newIsOnSale" type="radio" value="该商品未上架">该商品未上架
+    </label>
+</div>
+<hr>
+<div>
+    <h3>细分型号</h3>
+    <p>（切换型号会导致修改丢失，记得及时保存哦～(∠・ω< )⌒★）</p>
+    <button onclick="saveModelInfo()">保存</button>
+    <button id="add-group" onclick="addGroup()">新增分类</button>
+    <label>
+        <input id="add-group-input" name="add-group-input" hidden>
+    </label>
+</div>
+<div>
+    <ul id="model-list"></ul>
+</div>
+<div>
+    <div>价格：
+        <span id="model-price"></span>元
+        <button id="change-price-button" onclick="changePrice()" hidden>修改</button>
+        <label>
+            <input type="number" id="new-price" name="new-price" hidden>
+        </label>
+    </div>
+    <div>库存：
+        <span id="model-stock"></span>
+        <button id="change-stock-button" onclick="changeStock()" hidden>修改</button>
+        <label>
+            <input type="number" id="new-stock" name="new-stock" hidden>
+        </label>
+    </div>
+    <div>状态：
+        <span id="model-is-on-sale"></span>
+        <button id="changeModelIsOnSale" onclick="changeModelIsOnSale()" hidden>修改</button>
+        <label id="newModelIsOnSaleTrue" hidden>
+            <input name="newModelIsOnSale" type="radio" value="该型号销售中">该型号销售中
+        </label>
+        <label id="newModelIsOnSaleFalse" hidden>
+            <input name="newModelIsOnSale" type="radio" value="该型号未上架">该型号未上架
+        </label>
+    </div>
+</div>
+</body>
+<script>
+    const elementId = document.getElementById('id')
+    const elementName = document.getElementById('name')
+    const elementDisplayName = document.getElementById('display-name')
+    const elementIsOnSale = document.getElementById('is-on-sale')
+    const elementModelList = document.getElementById('model-list')
+    const elementModelPrice = document.getElementById('model-price')
+    const elementModelStock = document.getElementById('model-stock')
+    const elementModelIsOnSale = document.getElementById('model-is-on-sale')
+
+    let removedGroups = []
+    let removedOptions = []
+
+    let subclasses
+    let models
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id')
+    fetch(`http://localhost:8083/product/${id}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+        }
+    }).then(res => {
+        if (res.status === 403) {
+            window.location.href = "login.html"
+        }
+        return res.json()
+    }).then((res) => {
+        if (res.code === 401 || res.code === 403) {
+            window.location.href = 'login.html'
+        }
+        if (res.code === 200) {
+            const data = res.data
+            subclasses = data.subClasses
+            models = data.models
+
+            elementId.innerHTML = data.id
+            elementName.innerHTML = data.name
+            elementDisplayName.innerHTML = data.displayName
+            elementIsOnSale.innerHTML = data.onSale ? '该商品销售中' : '该商品未上架'
+            for (let subclass of data.subClasses) {
+                const div = document.createElement('li')
+                elementModelList.appendChild(div)
+
+                const subclassSpan = document.createElement('span')
+                subclassSpan.innerHTML = subclass
+                div.appendChild(subclassSpan)
+
+                const updateSubclassButton = document.createElement('button')
+                updateSubclassButton.innerHTML = '修改分类名称'
+                div.appendChild(updateSubclassButton)
+                const updateSubclassLabel = document.createElement('label')
+                updateSubclassLabel.for = subclass
+                const updateSubclassInput = document.createElement('input')
+                updateSubclassInput.name = subclass
+                updateSubclassInput.value = subclass
+                updateSubclassInput.hidden = true
+                div.appendChild(updateSubclassLabel)
+                div.appendChild(updateSubclassInput)
+                updateSubclassButton.onclick = () => updateSubclass(updateSubclassInput)
+
+                const deleteSubclassButton = document.createElement('button')
+                deleteSubclassButton.innerHTML = '删除分类'
+                deleteSubclassButton.onclick = () => deleteSubclass(div, subclass)
+                div.appendChild(deleteSubclassButton)
+
+                const addModelButton = document.createElement('button')
+                addModelButton.innerHTML = '添加选项'
+                div.appendChild(addModelButton)
+                const addModelLabel = document.createElement('label')
+                addModelLabel.for = subclass + '-add-model'
+                const addModelInput = document.createElement('input')
+                addModelInput.name = subclass + '-add-model'
+                addModelInput.hidden = true
+                div.appendChild(addModelLabel)
+                div.appendChild(addModelInput)
+                addModelButton.onclick = () => addModel(addModelInput)
+
+                const elementSubclass = document.createElement('ul')
+                elementSubclass.id = subclass
+                div.appendChild(elementSubclass)
+
+                div.appendChild(document.createElement('hr'))
+
+                removedOptions.push({ group: subclass, options: [] })
+            }
+            for (let model of data.models) {
+                for (let tag of model.tags) {
+                    const div = document.createElement('div')
+                    div.id = tag.value
+                    const label = document.createElement('label')
+                    div.appendChild(label)
+                    const input = document.createElement('input')
+                    input.type = 'radio'
+                    input.name = tag.attribute
+                    input.value = tag.value
+                    input.onclick = () => getModelInfo()
+                    label.appendChild(input)
+                    const span = document.createElement('span')
+                    span.innerHTML = tag.value
+                    label.appendChild(span)
+
+                    const updateButton = document.createElement('button')
+                    updateButton.innerHTML = '修改'
+                    label.appendChild(updateButton)
+                    const innerLabel = document.createElement('label')
+                    innerLabel.for = span.innerText
+                    const innerInput = document.createElement('input')
+                    innerInput.type = 'text'
+                    innerInput.name = span.innerText
+                    innerInput.value = span.innerText
+                    innerInput.hidden = true
+                    updateButton.onclick = () => updateSpecificModel(innerInput)
+                    label.appendChild(innerLabel)
+                    label.appendChild(innerInput)
+                    innerLabel.hidden = true
+
+                    const deleteButton = document.createElement('button')
+                    deleteButton.innerHTML = '删除'
+                    deleteButton.onclick = () => deleteSpecificModel(div, tag.attribute, tag.value)
+                    label.appendChild(deleteButton)
+
+                    const subclass = document.getElementById(tag.attribute)
+                    appendIfAbsent(subclass, div)
+                }
+            }
+        }
+    })
+
+    function isChildNode(parentNode, childId) {
+        for (let child of parentNode.children) {
+            if (child.id === childId) {
+                return true
+            }
+        }
+        return false
+    }
+
+    function appendIfAbsent(parentNode, childNode) {
+        if (!isChildNode(parentNode, childNode.id)) {
+            parentNode.appendChild(childNode)
+        }
+    }
+
+    function getModelInfo() {
+        if (!models) {
+            return
+        }
+        const model = findModel()
+        if (!model) {
+            return
+        }
+        elementModelPrice.innerHTML = model.price
+        elementModelStock.innerHTML = model.quantityInStock
+        elementModelIsOnSale.innerHTML = model.onSale ? '该型号销售中' : '该型号未上架'
+
+        document.getElementById('change-price-button').removeAttribute('hidden')
+        document.getElementById('change-stock-button').removeAttribute('hidden')
+        document.getElementById('changeModelIsOnSale').removeAttribute('hidden')
+    }
+
+    function findModel() {
+        const tags = []
+        for (let subclass of subclasses) {
+            const elementSubclass = document.getElementById(subclass)
+            for (let child of elementSubclass.children) {
+                const input = child.children.item(0).children.item(0)
+                if (input.checked) {
+                    const tag = { 'attribute': subclass, 'value': child.id }
+                    tags.push(tag)
+                }
+            }
+        }
+        for (let model of models) {
+            if (JSON.stringify(model.tags) === JSON.stringify(tags)) {
+                return model
+            }
+        }
+        return null
+    }
+
+    function changeName() {
+        const input = document.getElementById('newName')
+        input.value = elementName.innerText
+        input.removeAttribute('hidden')
+    }
+
+    function changeDisplayName() {
+        const input = document.getElementById('newDisplayName')
+        input.value = elementDisplayName.innerText
+        input.removeAttribute('hidden')
+    }
+
+    function changeIsOnSale() {
+        const label1 = document.getElementById('newIsOnSaleTrue')
+        const label2 = document.getElementById('newIsOnSaleFalse')
+        const input1 = label1.children.item(0)
+        const input2 = label2.children.item(0)
+        if (elementIsOnSale.innerText === "该商品销售中") {
+            input1.checked = true
+        } else {
+            input2.checked = true
+        }
+        label1.removeAttribute('hidden')
+        label2.removeAttribute('hidden')
+    }
+
+    function saveBasicInfo() {
+        const inputNewName = document.getElementById('newName')
+        const inputNewDisplayName = document.getElementById('newDisplayName')
+        const label1 = document.getElementById('newIsOnSaleTrue')
+        const label2 = document.getElementById('newIsOnSaleFalse')
+        const localParams = new URLSearchParams()
+        localParams.set('productId', elementId.innerText)
+        if (inputNewName.hidden) {
+            localParams.set('productName', elementName.innerText)
+        } else {
+            localParams.set('productName', inputNewName.value)
+        }
+        if (inputNewDisplayName.hidden) {
+            localParams.set('displayName', elementDisplayName.innerText)
+        } else {
+            localParams.set('displayName', inputNewDisplayName.value)
+        }
+        if (label1.hidden && label2.hidden) {
+            localParams.set('isOnSale', elementIsOnSale.innerText === '该商品销售中' ? '1' : '0')
+        } else {
+            localParams.set('isOnSale', label1.children.item(0).checked ? '1' : '0')
+        }
+        fetch('http://localhost:8083/product/update/basics', {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+            },
+            body: localParams
+        }).then(res => {
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = 'login.html'
+            }
+            return res.json()
+        }).then(res => {
+            if (res.code === 401 || res.code === 403) {
+                window.location.href = 'login.html'
+            }
+            if (res.code === 200) {
+                window.location.reload()
+            } else {
+                window.alert('保存失败')
+            }
+        })
+    }
+
+    function updateSpecificModel(innerInput) {
+        innerInput.removeAttribute('hidden')
+    }
+
+    function deleteSpecificModel(div, group, option) {
+        removedOptions.find(removed => removed.group === group).options.push(option)
+        div.parentElement.removeChild(div)
+    }
+
+    function updateSubclass(updateSubclassInput) {
+        updateSubclassInput.removeAttribute('hidden')
+    }
+
+    function deleteSubclass(div, subclass) {
+        removedGroups.push(subclass)
+        div.parentElement.removeChild(div)
+    }
+
+    function addModel(addModelInput) {
+        addModelInput.removeAttribute('hidden')
+    }
+
+    function addGroup() {
+        document.getElementById('add-group-input').removeAttribute('hidden')
+    }
+
+    function saveModelInfo() {
+        const newGroup = document.getElementById('add-group-input').value
+        const modelList = document.getElementById('model-list')
+        let modelGroupNameUpdateList = []
+        let modelOptionAppendList = []
+        let modelOptionUpdateList = []
+        let selectedOptionsList = []
+        let optionDetails = {
+            newPrice: document.getElementById('new-price').value,
+            newStock: document.getElementById('new-stock').value,
+            newModelIsOnSale: document.getElementById('newModelIsOnSaleTrue').children.item(0).checked ? '1' : '0'
+        }
+
+        for (let modelGroup of modelList.children) {
+            const initialGroupName = modelGroup.children.item(0).innerText
+            const newGroupName = modelGroup.children.item(3).value
+            if (initialGroupName !== newGroupName) {
+                modelGroupNameUpdateList.push({ initialGroupName: initialGroupName, newGroupName: newGroupName })
+            }
+            const newGroupOption = modelGroup.children.item(7).value
+            if (newGroupOption !== '') {
+                modelOptionAppendList.push({ initialGroupName: initialGroupName, newGroupOption: newGroupOption })
+            }
+            const optionList = modelGroup.children.item(8)
+            const modelOptionUpdateObject = { initialGroupName: initialGroupName, newGroupOption: [] }
+            for (let option of optionList.children) {
+                const optionLabel = option.children.item(0)
+                const initialOptionName = optionLabel.children.item(1).innerText
+                const newOptionName = optionLabel.children.item(4).value
+                if (initialOptionName !== newOptionName) {
+                    modelOptionUpdateObject.newGroupOption.push({ initialOptionName: initialOptionName, newOptionName: newOptionName })
+                }
+                const optionInput = optionLabel.children.item(0)
+                if (optionInput.checked) {
+                    selectedOptionsList.push({ group: initialGroupName, option: initialOptionName})
+                }
+            }
+            modelOptionUpdateList.push(modelOptionUpdateObject)
+        }
+
+        if (selectedOptionsList.length !== modelList.children.length) {
+            selectedOptionsList = []
+        } else {
+            if (optionDetails.newPrice === null) {
+                optionDetails.newPrice = elementModelPrice.innerText
+            }
+            if (optionDetails.newStock === null || optionDetails.newStock === "") {
+                optionDetails.newStock = elementModelStock.innerText
+            }
+            if (optionDetails.newModelIsOnSale === null) {
+                optionDetails.newModelIsOnSale = ((elementModelIsOnSale.innerText === '该型号销售中') ? '1' : '0')
+            }
+        }
+
+        const productModelUpdateVo = {
+            productId: elementId.innerText,
+            newGroup: newGroup,
+            modelGroupNameUpdateList: modelGroupNameUpdateList,
+            modelOptionAppendList: modelOptionAppendList,
+            modelOptionUpdateList: modelOptionUpdateList,
+            removedGroups: removedGroups,
+            removedOptions: removedOptions,
+            selectedOptionsList: selectedOptionsList,
+            optionDetails: optionDetails
+        }
+
+        fetch('http://localhost:8083/product/update/model', {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(productModelUpdateVo)
+        }).then(res => {
+            if (res.status === 401 || res.status === 403) {
+                window.location.href = 'login.html'
+            }
+            return res.json()
+        }).then(res => {
+            if (res.code === 401 || res.code === 403) {
+                window.location.href = 'login.html'
+            }
+            if (res.code === 200) {
+                window.location.reload()
+            }
+        })
+    }
+
+    function changePrice() {
+        const newPriceInput = document.getElementById('new-price')
+        newPriceInput.value = elementModelPrice.innerText
+        newPriceInput.removeAttribute('hidden')
+    }
+
+    function changeStock() {
+        const newStockInput = document.getElementById('new-stock')
+        newStockInput.value = elementModelStock.innerText
+        newStockInput.removeAttribute('hidden')
+    }
+
+    function changeModelIsOnSale() {
+        const label1 = document.getElementById('newModelIsOnSaleTrue')
+        const label2 = document.getElementById('newModelIsOnSaleFalse')
+        const input1 = label1.children.item(0)
+        const input2 = label2.children.item(0)
+        if (elementIsOnSale.innerText === "该型号销售中") {
+            input1.checked = true
+        } else {
+            input2.checked = true
+        }
+        label1.removeAttribute('hidden')
+        label2.removeAttribute('hidden')
+    }
+</script>
+</html>

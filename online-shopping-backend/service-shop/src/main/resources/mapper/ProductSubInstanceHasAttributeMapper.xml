@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shopping.mapper.ProductSubInstanceHasAttributeMapper">
+    <select id="findInstanceIdWithAllAttributes" resultType="java.lang.Integer">
+        SELECT instance_id
+        FROM product_sub_instance_has_attribute
+        WHERE attribute_value_id IN
+        <foreach item="id" collection="attributeValueIds" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY instance_id
+        HAVING COUNT(DISTINCT attribute_value_id) = #{size}
+    </select>
+</mapper>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>店铺</title>
+</head>
+<body>
+<div>添加商品</div>
+<div>
+    <label>名称：
+        <input type="text" name="product-name" id="product-name">
+    </label>
+</div>
+<button onclick="addProduct()">添加</button>
+<hr>
+<div>店铺信息</div>
+<div id="shop-id"></div>
+<div id="shop-name"></div>
+<hr>
+<div>商品列表</div>
+<ul id="products"></ul>
+</body>
+<script>
+    const products = document.getElementById('products')
+    const shopId = document.getElementById('shop-id')
+    const shopName = document.getElementById('shop-name')
+    
+    const params = new URLSearchParams(window.location.search);
+    const shopIdValue = params.get('id')
+    fetch(`http://localhost:8083/shop/${shopIdValue}`, {
+        method: 'GET',
+        headers: {
+            'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+        }
+    }).then(res => {
+        if (res.status === 403) {
+            window.location.href = "login.html"
+        }
+        return res.json()
+    }).then((res) => {
+        if (res.code === 401 || res.code === 403) {
+            window.location.href = 'login.html'
+        }
+        if (res.code === 200) {
+            const data = res.data
+            shopId.innerHTML = '店铺编号：' + data.id
+            shopName.innerHTML = '店铺名称：' + data.name
+            for (let item of data.products) {
+                const product = document.createElement('li')
+                product.textContent = item.name
+                product.id = item.id
+                const a = document.createElement('a')
+                a.href = 'javascript:void(0)'
+                a.onclick = (e) => toProduct(e.target.id)
+                a.appendChild(product)
+                products.appendChild(a)
+            }
+        }
+    })
+
+    function addProduct() {
+        const productName = document.getElementById('product-name')
+        const localParams = new URLSearchParams()
+        localParams.set('productName', productName.value)
+        localParams.set('shopId', shopIdValue)
+        fetch(`http://localhost:8083/product/add`, {
+            method: 'POST',
+            headers: {
+                'Authorization': 'Bearer ' + localStorage.getItem('access_token'),
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            },
+            body: localParams
+        }).then(res => {
+            if (res.status === 403) {
+                window.location.href = "login.html"
+            }
+            return res.json()
+        }).then((res) => {
+            if (res.code === 401 || res.code === 403) {
+                window.location.href = 'login.html'
+            }
+            if (res.code === 200) {
+                window.location.reload()
+            }
+        })
+    }
+
+    function toProduct(pid) {
+        window.location.href = 'productSeller.html?id=' + pid
+    }
+</script>
+</html>

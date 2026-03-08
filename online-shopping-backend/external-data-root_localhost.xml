@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data>
+  <object-set>
+    <table path="online_shopping.product_sub_attribute_key">
+      <table path="online_shopping.product" name="f_product_id_to_attribute_key" from="product_id" to="id"/>
+    </table>
+    <table path="online_shopping.product_sub_attribute_value">
+      <table path="online_shopping.product_sub_attribute_key" name="f_product_attribute_value_to_key" from="key_id" to="id"/>
+    </table>
+    <table path="online_shopping.product_sub_instance">
+      <table path="online_shopping.product" name="f_product_instance_to_product" from="product_id" to="id"/>
+    </table>
+    <table path="online_shopping.product_sub_instance_has_attribute">
+      <table path="online_shopping.product_sub_attribute_value" name="f_product_sub_has_relation_to_attribute_value" from="attribute_value_id" to="id"/>
+      <table path="online_shopping.product_sub_instance" name="f_product_sub_has_relation_to_instance" from="instance_id" to="id"/>
+    </table>
+    <table path="online_shopping.sell">
+      <table path="online_shopping.product" name="f_sell_product" from="product_id" to="id"/>
+      <table path="online_shopping.shop" name="f_sell_shop" from="shop_id" to="id"/>
+    </table>
+    <table path="online_shopping.shop">
+      <table path="online_shopping.account" name="f_shop_owner" from="owner_id" to="id"/>
+    </table>
+  </object-set>
+</data>

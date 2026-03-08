@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>所有店铺</title>
+</head>
+<body>
+<ul id="shops"></ul>
+</body>
+<script>
+  const shops = document.getElementById('shops');
+  fetch('http://localhost:8083/shop/all', {
+    method: 'GET',
+    headers: {
+      'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+    }
+  }).then(res => {
+      if (res.status === 403) {
+          window.location.href = 'login.html';
+      }
+      return res.json()
+  }).then((res) => {
+    console.log(res)
+    if (res.code === 401 || res.code === 403) {
+      window.location.href = 'login.html'
+    }
+    if (res.code === 200) {
+      for (let item of res.data) {
+        const shop = document.createElement('li')
+        shop.textContent = item.name
+        shop.id = item.id
+        const a = document.createElement('a')
+        a.href = 'javascript:void(0)'
+        a.onclick = (e) => toShop(e.target.id)
+        a.appendChild(shop)
+        shops.appendChild(a)
+      }
+    }
+  })
+
+  function toShop(id) {
+      window.location.href = 'shop.html?id=' + id
+  }
+</script>
+</html>

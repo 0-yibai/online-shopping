@@ -1,0 +1,19 @@
+server:
+  port: 8083
+spring:
+  application:
+    name: service-shop
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/online_shopping
+    username: learn
+    password: 123456
+  rabbitmq:
+    addresses: 192.168.3.15
+    username: admin
+    password: 123456
+    virtual-host: /shopping
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/**.xml

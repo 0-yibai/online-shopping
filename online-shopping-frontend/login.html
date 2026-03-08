@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/html">
+<head>
+    <meta charset="UTF-8">
+    <title>网购测试-登录</title>
+    <script src="https://unpkg.com/axios@1.1.3/dist/axios.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          usePasswordLogin()
+        });
+        function resetPassword() {
+            window.location.href = "password-reset-verify.html"
+        }
+        function usePasswordLogin() {
+          document.getElementById("wrong-passkey-warning").style.display = "none";
+          document.getElementById("passkey-warning").style.display = "none";
+          document.getElementById("passkey-status").style.display = "none";
+          document.getElementById("checkbox-status").style.display = "none";
+
+          document.getElementById("username").placeholder = "账号名/邮箱/手机号"
+          document.getElementById("password").placeholder = "请输入登录密码"
+          document.getElementById("password").value = ""
+          document.getElementById("password").type = "password"
+          document.getElementById("login-type").value = "password"
+          document.getElementById("pwd-login").style.color = "orange"
+          document.getElementById("eml-login").style.color = "black"
+          document.getElementById("forget-pwd").innerText = "忘记密码"
+          document.getElementById("password").style.width = "210px"
+          document.getElementById("forget-pwd").onclick = () => {
+              window.location.href = "password-reset-verify.html"
+          }
+        }
+        function usePasskeyLogin() {
+          document.getElementById("password-warning").style.display = "none";
+          document.getElementById("checkbox-status").style.display = "none";
+
+          document.getElementById("username").placeholder = "请输入邮箱"
+          document.getElementById("password").placeholder = "请输入验证码"
+          document.getElementById("password").value = ""
+          document.getElementById("password").type = "text"
+          document.getElementById("login-type").value = "passkey"
+          document.getElementById("pwd-login").style.color = "black"
+          document.getElementById("eml-login").style.color = "orange"
+          document.getElementById("forget-pwd").innerText = "获取验证码"
+          document.getElementById("password").style.width = "195px"
+          document.getElementById("forget-pwd").onclick = () => {
+              if (document.getElementById("checkbox").checked) {
+                  document.getElementById("checkbox-status").style.display = "none"
+              } else {
+                  document.getElementById("checkbox-status").style.display = "block"
+                  return
+              }
+            const formData = new FormData();
+            formData.append('email', document.getElementById("username").value)
+            axios.request({
+              method: 'POST',
+              url: 'http://localhost:8081/login/otp',
+              data: formData
+            }, {
+                withCredentials: true
+            }).then(response => {
+                if (response.data.status === "fail") {
+                    document.getElementById("wrong-passkey-warning").style.display = "none";
+                    document.getElementById("password-warning").style.display = "none";
+
+                    document.getElementById("passkey-warning").style.display = "block";
+                    document.getElementById("passkey-status").style.display = "none";
+                } else {
+                    document.getElementById("passkey-warning").style.display = "none";
+                    document.getElementById("passkey-status").style.display = "block";
+                }
+              console.log(response.data);
+            }).catch(error => {
+              console.error(error);
+            });
+          }
+        }
+        function agreements() {
+          window.location.href = "agreements.html"
+        }
+    </script>
+    <style>
+        #submit-button {
+          background-color: orange;
+          border-radius: 15px;
+        }
+        #submit-button:hover {
+          background-color: darkorange;
+        }
+        #forget-pwd {
+          border-width: 2px;
+          border-style: solid;
+          border-color: lightgray;
+        }
+        #forget-pwd:hover {
+          border-width: 2px;
+          border-style: solid;
+          border-color: orange;
+        }
+        #username {
+          background-color: #e3e3e3;
+          border: none;
+        }
+        #username:focus {
+          background-color: lightgray;
+          outline: none;
+          border: none;
+        }
+        #password {
+          background-color: #e3e3e3;
+          border: none;
+        }
+        #password:focus {
+          background-color: lightgray;
+          outline: none;
+          border: none;
+        }
+    </style>
+</head>
+<body style="position: relative; font-size: 22px">
+<div>
+  <span style="margin: 30px; color: #bf6306"><b>购物网站demo</b></span>
+</div>
+<div>测试邮箱：abc@eg.com，测试用户：小马，测试电话：400400；测试密码：123456</div>
+<div style="text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, 50%); border: 1px solid gray; border-radius: 10px;">
+<!--  <form id="login-form" action="http://localhost:8081/doLogin" method="POST">-->
+    <div style="margin: 20px 20px 20px 20px">
+      <label>
+        <a id="pwd-login" href="javascript:void(0);" onclick="usePasswordLogin()" style="margin: 10px 15px 10px 15px; text-decoration-line: none"><b>密码登录</b></a>
+        <a id="eml-login" href="javascript:void(0);" onclick="usePasskeyLogin()" style="margin: 10px 15px 10px 15px; text-decoration-line: none"><b>邮箱登录</b></a>
+        <input id="login-type" type="text" name="type" hidden>
+      </label>
+    </div>
+    <div style="margin: 20px 20px 20px 20px">
+      <label>
+        <input id="username" type="text" name="username" placeholder="账号名/邮箱/手机号" spellcheck="false" style="width: 300px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+      </label>
+    </div>
+    <div style="margin: 20px 20px 20px 20px">
+      <label>
+        <input id="password" type="password" name="password" placeholder="请输入登录密码" style="width: 210px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+      </label>
+      <button type="button" onclick="resetPassword()" id="forget-pwd" style="line-height: 25px; font-size: 16px; padding: 8px; border-radius: 8px; background-color: lightgray">忘记密码</button>
+    </div>
+    <div style="margin: 20px 20px 20px 20px">
+      <button type="button" onclick="doLogin()" id="submit-button" style="line-height: 25px; color: white; border: none; width: 320px; font-size: 16px; padding: 8px">登录</button>
+    </div>
+    <div id="checkbox-status" style="display: none; font-size: 14px; color: red">请先勾选同意服务协议</div>
+    <div id="passkey-status" style="display: none; font-size: 14px">验证码已发送</div>
+    <div id="passkey-warning" style="display: none; font-size: 14px; color: red">邮箱尚未注册，请先注册</div>
+    <div id="wrong-passkey-warning" style="display: none; font-size: 14px; color: red">验证码错误或失效，请重试</div>
+    <div id="password-warning" style="display: none; font-size: 14px; color: red">用户名或密码错误，请重试</div>
+    <div>
+      <a href="register.html" style="color:gray;text-decoration-line: none;font-size: 14px">免费注册</a>
+    </div>
+    <div style="margin: 20px 20px 20px 20px; font-size: 14px">
+      <label>
+        <input id="checkbox" type="checkbox" name="checkbox">
+        已阅读并同意以下协议：
+      </label>
+      <a href="javascript:void(0);" onclick="agreements()" style="color: orange; text-decoration-line: none">网购平台服务协议、隐私权政策、法律声明、客户端服务协议</a>
+    </div>
+<!--  </form>-->
+</div>
+</body>
+<script>
+    function doLogin() {
+        if (document.getElementById("checkbox").checked) {
+            document.getElementById("checkbox-status").style.display = "none"
+        } else {
+            document.getElementById("checkbox-status").style.display = "block"
+            return
+        }
+        
+        const username = document.getElementById('username')
+        const password = document.getElementById('password')
+        const type = document.getElementById("login-type")
+        const params = new URLSearchParams()
+        params.append('username', username.value)
+        params.append('password', password.value)
+        params.append('type', type.value)
+        fetch('http://localhost:8081/doLogin', {
+            method: 'POST',
+            body: params,
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            }
+        }).then(res => res.json()).then(res => {
+            console.log(res)
+            if (res.code === 401) {
+                if (document.getElementById("login-type").value === "passkey") {
+                    document.getElementById("wrong-passkey-warning").style.display = "block"
+                } else {
+                    document.getElementById("password-warning").style.display = "block"
+                }
+                return
+            }
+            if (res.code === 200) {
+                const data = res.data
+                localStorage.setItem('username', data.account.username)
+                localStorage.setItem('access_token', data.token)
+                window.location.href = "index.html"
+            }
+        })
+    }
+    
+  // function doLogin() {
+  //     if (document.getElementById("checkbox").checked) {
+  //         document.getElementById("checkbox-status").style.display = "none"
+  //     } else {
+  //         document.getElementById("checkbox-status").style.display = "block"
+  //         return
+  //     }
+  //    
+  //   const formData = new FormData();
+  //   formData.append('username', document.getElementById("username").value)
+  //   formData.append('password', document.getElementById("password").value)
+  //   formData.append('type', document.getElementById("login-type").value)
+  //   formData.append('checkbox', document.getElementById("checkbox").value)
+    // axios.request({
+    //   method: 'POST',
+    //   url: 'http://localhost:8081/doLogin',
+    //   data: formData
+    // }, {
+    //     withCredentials: true,
+    // }).then(response => {
+    //     if (response.data.status === "fail") {
+    //         if (document.getElementById("login-type").value === "passkey") {
+    //             document.getElementById("wrong-passkey-warning").style.display = "block";
+    //         } else {
+    //             document.getElementById("password-warning").style.display = "block";
+    //         }
+    //     } else {
+    //         .then(response => {
+    //             localStorage.setItem("access_token", response.data.access_token)
+    //         })
+    //         window.location.href = "index.html?username=" + response.data.username;
+    //     }
+    // }).catch(error => {
+    //   console.error(error);
+    // });
+  // }
+</script>
+</html>
