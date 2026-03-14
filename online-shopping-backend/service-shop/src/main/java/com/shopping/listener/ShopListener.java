@@ -16,25 +16,12 @@ import java.util.List;
 
 @Component
 public class ShopListener {
-    @Resource
-    ShopService shopService;
 
     @Resource
     Gson gson;
 
     @Resource
     private ProductService productService;
-
-    @RabbitListener(queues = "new-shop")
-    public String test(Message message){
-        OpenShopDto dto = gson.fromJson(new String(message.getBody()), OpenShopDto.class);
-        try {
-            Shop shop = shopService.openShop(dto);
-            return gson.toJson(shop);
-        } catch (BusinessException e) {
-            return "shop name exist";
-        }
-    }
 
     @RabbitListener(queues = "search-product")
     public String searchProductsByKeyword(String keyword) {

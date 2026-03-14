@@ -120,13 +120,6 @@ public class AccountController {
         return gson.toJson(accountBo);
     }
 
-    @PostMapping("open/shop")
-    public String openShop(@RequestParam("accountId") int accountId,
-                           @RequestParam("shopName") String shopName) {
-        Shop shop = accountService.openShop(accountId, shopName);
-        return gson.toJson(shop);
-    }
-
     @GetMapping("/home")
     public ObjectNode homePage() {
         UserDetails userDetails = (UserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ShopService {
     Shop getShopById(int shopId);
-    Shop openShop(OpenShopDto openShopDto) throws BusinessException;
     List<ShopDao> getShopsByUsername(String username);
     boolean isShopFromOwner(int shopId, String username);
+    Shop openShopFromOwner(String shopName, String username);
 }

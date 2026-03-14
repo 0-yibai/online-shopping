@@ -12,5 +12,4 @@ public interface AccountService extends IService<Account> {
     AccountBo getBoById(int id);
     AccountBo getBoByEmail(String email);
     AccountBo getBoByAutoType(String username);
-    Shop openShop(int AccountId, String shopName);
 }

@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>店铺</title>
+    <title>Shop</title>
 </head>
 <body>
-<div>添加商品</div>
+<div>Add product</div>
 <div>
-    <label>名称：
+    <label>name: 
         <input type="text" name="product-name" id="product-name">
     </label>
 </div>
-<button onclick="addProduct()">添加</button>
+<button onclick="addProduct()">Add</button>
 <hr>
-<div>店铺信息</div>
+<div>Shop info</div>
 <div id="shop-id"></div>
 <div id="shop-name"></div>
 <hr>
-<div>商品列表</div>
+<div>Product list</div>
 <ul id="products"></ul>
 </body>
 <script>
@@ -43,8 +43,8 @@
         }
         if (res.code === 200) {
             const data = res.data
-            shopId.innerHTML = '店铺编号：' + data.id
-            shopName.innerHTML = '店铺名称：' + data.name
+            shopId.innerHTML = 'Shop ID: ' + data.id
+            shopName.innerHTML = 'Shop name: ' + data.name
             for (let item of data.products) {
                 const product = document.createElement('li')
                 product.textContent = item.name

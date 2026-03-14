@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.shopping.entity.dao.ProductDao;
 import com.shopping.exception.BusinessException;
-import com.shopping.service.BrowseService;
+import com.shopping.service.CustomerService;
 import jakarta.annotation.Resource;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class BrowseServiceImpl implements BrowseService {
+public class CustomerServiceImpl implements CustomerService {
 
     @Resource
     RabbitTemplate rabbitTemplate;

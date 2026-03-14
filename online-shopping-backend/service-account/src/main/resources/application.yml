@@ -9,9 +9,9 @@ spring:
     username: learn
     password: 123456
   rabbitmq:
-    addresses: 192.168.3.15
-    username: admin
-    password: 123456
+    addresses: localhost
+    username: guest
+    password: guest
     virtual-host: /shopping
   mail:
     host: smtp.163.com

@@ -88,22 +88,4 @@ public class AccountServiceImpl extends ServiceImpl<AccountMapper, Account> impl
         accountBo.setUsername(account.getUsername());
         return accountBo;
     }
-
-    @Override
-    public Shop openShop(int AccountId, String shopName) {
-        OpenShopDto openShopDto = new OpenShopDto();
-        openShopDto.setAccountBo(getBoById(AccountId));
-        openShopDto.setShopName(shopName);
-        String json = gson.toJson(openShopDto);
-
-        String res = (String) rabbitTemplate.convertSendAndReceive("new-shop.direct",
-                "open-new-shop", json);
-        if (res == null) {
-            throw new BusinessException("mq timeout");
-        }
-        if (res.equals("shop name exist")) {
-            throw new BusinessException("shop name exist");
-        }
-        return gson.fromJson(res, Shop.class);
-    }
 }

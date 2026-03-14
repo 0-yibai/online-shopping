@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>网购测试-注册</title>
+    <title>register</title>
     <script src="https://unpkg.com/axios@1.1.3/dist/axios.min.js"></script>
     <script>
         function agreements() {
@@ -84,7 +84,7 @@
 </head>
 <body style="position: relative; font-size: 22px">
 <div>
-    <span style="margin: 30px; color: #bf6306"><b>购物网站demo</b></span>
+    <span style="margin: 30px; color: #bf6306"><b>Online shopping demo</b></span>
     <span style="margin: 30px; color: #292929; font-size: 30px">用户注册</span>
 </div>
 <div style="text-align: center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, 50%); border: 1px solid gray; border-radius: 10px;">
@@ -92,27 +92,27 @@
 <!--    <form action="http://localhost:8081/register/user" method="post">-->
         <div style="margin: 20px 20px 20px 20px">
             <label>
-                <input id="username" type="text" name="email" placeholder="请输入你的邮箱" spellcheck="false" style="width: 300px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+                <input id="username" type="text" name="email" placeholder="Please enter your email" spellcheck="false" style="width: 300px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
             </label>
         </div>
         <div style="margin: 20px 20px 20px 20px">
             <label>
-                <input id="password" type="password" name="password" placeholder="请输入校验码" style="width: 195px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
+                <input id="password" type="password" name="password" placeholder="Please enter your OTP" style="width: 195px; line-height: 25px; font-size: 16px; border-radius: 8px; padding: 8px">
             </label>
-            <button type="button" onclick="getOtp()" id="get-passkey" style="line-height: 25px; font-size: 16px; padding: 8px; border-radius: 8px; background-color: lightgray">获取验证码</button>
+            <button type="button" onclick="getOtp()" id="get-passkey" style="line-height: 25px; font-size: 16px; padding: 8px; border-radius: 8px; background-color: lightgray">Get OTP</button>
         </div>
-        <div id="passkey-status" style="display: none; font-size: 14px">验证码已发送</div>
-        <div id="passkey-warning" style="display: none; font-size: 14px; color: red">邮箱已被注册</div>
-        <div id="checkbox-status" style="display: none; font-size: 14px; color: red">请先勾选同意服务协议</div>
+        <div id="passkey-status" style="display: none; font-size: 14px">OTP sent</div>
+        <div id="passkey-warning" style="display: none; font-size: 14px; color: red">The email has been registered</div>
+        <div id="checkbox-status" style="display: none; font-size: 14px; color: red">Please check to agree with the agreements first.</div>
         <div style="margin: 20px 20px 20px 20px">
-            <button type="submit" id="submit-button" style="line-height: 25px; color: white; border: none; width: 320px; font-size: 16px; padding: 8px">注册</button>
+            <button type="submit" id="submit-button" style="line-height: 25px; color: white; border: none; width: 320px; font-size: 16px; padding: 8px">register</button>
         </div>
         <div style="margin: 20px 20px 20px 20px; font-size: 14px">
             <label>
                 <input type="checkbox" name="checkbox" id="checkbox">
-                已阅读并同意以下协议：
+                Have read and agree with the agreements below: 
             </label>
-            <a href="javascript:void(0);" onclick="agreements()" style="color: orange; text-decoration-line: none">网购平台服务协议、隐私权政策、法律声明、客户端服务协议</a>
+            <a href="javascript:void(0);" onclick="agreements()" style="color: orange; text-decoration-line: none">Online shopping platform service agreement, privacy policy, legal statement, client service agreement</a>
         </div>
     </form>
 </div>

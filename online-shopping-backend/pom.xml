@@ -24,7 +24,7 @@
     <modules>
         <module>service-account</module>
         <module>commons</module>
-        <module>service-browse</module>
+        <module>service-customer</module>
         <module>service-shop</module>
     </modules>
     <scm>

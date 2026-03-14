@@ -2,10 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>所有店铺</title>
+    <title>All shops</title>
 </head>
 <body>
 <ul id="shops"></ul>
+<button onclick="addShop()">Add shop</button>
+<label>
+    <input id="new-shop-name" type="text" placeholder="Name of new shop">
+</label>
 </body>
 <script>
   const shops = document.getElementById('shops');
@@ -40,6 +44,32 @@
 
   function toShop(id) {
       window.location.href = 'shop.html?id=' + id
+  }
+
+  function addShop() {
+      const newShopName = document.getElementById('new-shop-name')
+      const localParams = new URLSearchParams()
+      localParams.set('shopName', newShopName.value)
+      fetch('http://localhost:8083/shop/open', {
+          method: 'POST',
+          headers: {
+              'Authorization': 'Bearer ' + localStorage.getItem('access_token')
+          },
+          body: localParams
+      }).then(res => {
+          if (res.status === 403) {
+              window.location.href = 'login.html';
+          }
+          return res.json()
+      }).then((res) => {
+          console.log(res)
+          if (res.code === 401 || res.code === 403) {
+              window.location.href = 'login.html'
+          }
+          if (res.code === 200) {
+              window.location.reload()
+          }
+      })
   }
 </script>
 </html>

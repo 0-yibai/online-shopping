@@ -4,6 +4,6 @@ import com.shopping.entity.dao.ProductDao;
 
 import java.util.List;
 
-public interface BrowseService {
+public interface CustomerService {
     List<ProductDao> searchProductsByKeyword(String keyword);
 }

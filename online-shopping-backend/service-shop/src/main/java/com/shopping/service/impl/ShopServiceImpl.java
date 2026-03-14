@@ -18,6 +18,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Random;
 
 @Service
 public class ShopServiceImpl implements ShopService {
@@ -61,23 +62,6 @@ public class ShopServiceImpl implements ShopService {
     }
 
     @Override
-    public Shop openShop(OpenShopDto openShopDto) throws BusinessException {
-        QueryWrapper<ShopDao> queryWrapper = new QueryWrapper<>();
-        queryWrapper.eq("name", openShopDto.getShopName());
-        if (shopMapper.exists(queryWrapper)) {
-            throw new BusinessException("shop name exist");
-        }
-
-        ShopDao shopDao = new ShopDao();
-        shopDao.setName(openShopDto.getShopName());
-        shopDao.setOwnerId(openShopDto.getAccountBo().getId());
-        shopMapper.insert(shopDao);
-
-        shopDao = shopMapper.selectOne(queryWrapper);
-        return getShopById(shopDao.getId());
-    }
-
-    @Override
     public List<ShopDao> getShopsByUsername(String username) {
         return shopMapper.getShopsByUsername(username);
     }
@@ -85,5 +69,30 @@ public class ShopServiceImpl implements ShopService {
     @Override
     public boolean isShopFromOwner(int shopId, String username) {
         return shopMapper.getShopByShopIdAndUsername(shopId, username) != null;
+    }
+
+    @Override
+    public Shop openShopFromOwner(String shopName, String username) {
+        QueryWrapper<ShopDao> queryWrapper = new QueryWrapper<>();
+        queryWrapper.eq("name", shopName);
+        if (shopMapper.exists(queryWrapper)) {
+            throw new BusinessException("shop name exist");
+        }
+
+        Random random = new Random();
+        int shopId = random.nextInt(100, 10000000);
+        while (shopMapper.selectById(shopId) != null) {
+            shopId = random.nextInt(100, 10000000);
+        }
+        shopMapper.addShopWithUsername(shopId, username, shopName);
+        ShopDao shopDao = shopMapper.selectById(shopId);
+        Shop shop = new Shop();
+        shop.setId(shopId);
+        shop.setName(shopDao.getName());
+        AccountBo accountBo = new AccountBo();
+        accountBo.setId(shopDao.getOwnerId());
+        accountBo.setUsername(username);
+        shop.setOwner(accountBo);
+        return shop;
     }
 }
